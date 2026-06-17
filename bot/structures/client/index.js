@@ -47,7 +47,13 @@ class bot extends Client {
         this.aliases = new Collection()
         this.loadCommands()
         this.loadEvents()
-        this.login(this.config.token)
+        console.log(`⏳ Connexion à Discord... (${this.commands.size} commandes chargées)`)
+        this.login(this.config.token).catch(err => {
+            console.error('❌ ERREUR LOGIN DISCORD:', err.message)
+            if (err.message?.toLowerCase().includes('token')) {
+                console.error('→ Le token est invalide. Génère un nouveau token sur discord.com/developers et mets à jour le secret DISCORD_TOKEN dans Replit.')
+            }
+        })
     }
 
     loadCommands() {
