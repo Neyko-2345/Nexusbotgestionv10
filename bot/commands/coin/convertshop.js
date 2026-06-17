@@ -80,7 +80,7 @@ module.exports = {
                 // ── Log vers le salon owner ──
                 const logChannel = message.guild.channels.cache.get(LOG_CHANNEL_ID);
                 if (logChannel) {
-                    logChannel.send({ embeds: [new Discord.EmbedBuilder()
+                    logChannel.send(v2({ embeds: [new Discord.EmbedBuilder()
                         .setTitle('🛒 Achat ConvertShop')
                         .setColor('#F1C40F').setTimestamp()
                         .setDescription(
@@ -89,17 +89,17 @@ module.exports = {
                             `💰 **Prix :** ${item.price} ${celestialEmoji}\n` +
                             `📩 L'utilisateur a été invité à ouvrir un ticket.`
                         )
-                    ]}).catch(() => {});
+                    ]})).catch(() => {});
                 }
 
-                return i.reply({ embeds: [new Discord.EmbedBuilder()
+                return i.reply(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('✅ Achat confirmé !')
                     .setColor('#57F287').setTimestamp()
                     .setDescription(
                         `${item.emoji ? item.emoji + ' ' : ''}**${item.name}** acheté pour **${item.price} ${celestialEmoji}** !\n\n` +
                         `📩 **Ouvrez un ticket <#${TICKET_CHANNEL_ID}> pour récupérer votre item !**`
                     )
-                ], ephemeral: true });
+                ], ephemeral: true }));
             }
         });
 

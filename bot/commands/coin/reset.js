@@ -57,14 +57,14 @@ module.exports = {
             const resetType = i.values[0];
 
             // Demander confirmation via modal
-            const modal = new Discord.Modal()
+            const modal = new Discord.ModalBuilder()
                 .setTitle('⚠️ Confirmer le Reset')
                 .setCustomId('reset_confirm_modal');
             modal.addComponents(new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setCustomId('reset_confirmation')
                     .setLabel('Tapez CONFIRMER pour valider')
-                    .setStyle('SHORT')
+                    .setStyle(Discord.TextInputStyle.Short)
                     .setRequired(true)
                     .setPlaceholder('CONFIRMER')
             ));
@@ -121,11 +121,11 @@ module.exports = {
             }
 
             await msg.edit({ components: [] }).catch(() => {});
-            await mi.reply({ embeds: [new Discord.EmbedBuilder()
+            await mi.reply(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('✅ Réinitialisation effectuée')
                 .setColor('#57F287').setTimestamp()
                 .setDescription(`Type : **${resetType}** | Cible : **${targetLabel}**`)
-            ]});
+            ]}));
         });
 
         col.on('end', c => { if (c.size === 0) msg.edit({ components: [] }).catch(() => {}); });

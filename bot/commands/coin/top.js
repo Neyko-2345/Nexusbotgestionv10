@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "top",
@@ -41,10 +42,10 @@ module.exports = {
             return `**${i + 1}.** ${mem ? mem.user.username : `<@${s.id}>`} — **${s.total.toLocaleString()} ${coinEmoji}** (valeur totale)`;
         });
 
-        message.channel.send({ embeds: [new Discord.EmbedBuilder()
+        message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
             .setTitle('🏆 Top 10 — Plus riches du serveur')
             .setDescription(lines.length > 0 ? lines.join('\n') : 'Aucune donnée disponible.')
             .setColor('#FEE75C').setTimestamp()
-        ]});
+        ]}));
     }
 };

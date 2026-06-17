@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "setlogs",
@@ -19,11 +20,11 @@ module.exports = {
                 const chId = client.db.get(`coinlog_${t}_${guildId}`);
                 return `**${t}** — ${chId ? `<#${chId}>` : 'non configuré'}`;
             });
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('📝 Logs Coin configurés')
                 .setColor(color)
                 .setDescription(lines.join('\n'))
-            ]});
+            ]}));
         }
 
         if (!types.includes(type)) return message.reply(`Type inconnu. Disponibles : ${types.join(', ')}`);

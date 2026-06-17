@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "entnotif",
@@ -18,7 +19,7 @@ module.exports = {
         const newVal    = !isEnabled;
         client.db.set(`ent_notif_${userId}_${guildId}`, newVal);
 
-        return message.reply({ embeds: [new Discord.EmbedBuilder()
+        return message.reply(v2({ embeds: [new Discord.EmbedBuilder()
             .setTitle('🔔 Notifications Entreprise')
             .setColor(newVal ? '#57F287' : '#ED4245').setTimestamp()
             .setDescription(
@@ -28,6 +29,6 @@ module.exports = {
                     : 'Vous ne recevrez plus de DM quand votre coffre est plein.'}\n\n` +
                 `*Utilisez à nouveau \`${prefix}entnotif\` pour ${newVal ? 'désactiver' : 'réactiver'}.*`
             )
-        ]});
+        ]}));
     }
 };

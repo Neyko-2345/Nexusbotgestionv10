@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "logsall",
@@ -19,7 +20,7 @@ module.exports = {
         if (!args[0]) {
             const chanId = client.db.get(`logsall_${guildId}`);
             const chan = chanId ? message.guild.channels.cache.get(chanId) : null;
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('📋 Logs Global')
                 .setDescription(
                     `**Salon actuel :** ${chan ? chan : '`Non configuré`'}\n\n` +
@@ -31,13 +32,13 @@ module.exports = {
                     `*\`${prefix}logsall on #salon\` — Activer | \`${prefix}logsall off\` — Désactiver*`
                 )
                 .setColor(color)
-            ]});
+            ]}));
         }
 
         if (args[0] === 'on') {
             const channel = message.mentions.channels.first() || message.guild.channels.cache.get(args[1]) || message.channel;
             client.db.set(`logsall_${guildId}`, channel.id);
-            return message.reply({ embeds: [new Discord.EmbedBuilder()
+            return message.reply(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('✅ Logs Global activés')
                 .setDescription(
                     `Tous les événements seront envoyés dans ${channel}.\n\n` +
@@ -47,7 +48,7 @@ module.exports = {
                     `📣 Salons • 🔗 Invitations • 🔧 Serveur • 🎤 Vocal`
                 )
                 .setColor('#57F287')
-            ]});
+            ]}));
         }
 
         if (args[0] === 'off') {

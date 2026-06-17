@@ -46,14 +46,14 @@ module.exports = {
         const btn = await msg.awaitMessageComponent({ filter: i => i.user.id === userId && i.customId === 'trep_open', time: 60000 }).catch(() => null);
         if (!btn) return msg.edit({ components: [] }).catch(() => {});
 
-        const modal = new Discord.Modal()
+        const modal = new Discord.ModalBuilder()
             .setTitle(`⭐ Convertir en Réputation — ${team.name}`)
             .setCustomId('trep_modal');
         modal.addComponents(new ActionRowBuilder().addComponents(
-            new Discord.TextInputComponent()
+            new Discord.TextInputBuilder()
                 .setCustomId('trep_amount')
                 .setLabel(`Nombre de points de réputation à acheter`)
-                .setStyle('SHORT')
+                .setStyle(Discord.TextInputStyle.Short)
                 .setRequired(true)
                 .setPlaceholder(`Max : ${Math.floor(bank / repCost)} (banque : ${bank} ${coinEmoji})`)
         ));
@@ -89,7 +89,7 @@ module.exports = {
         client.db.set(`teams_${guildId}`, updatedTeams);
 
         await msg.edit({ components: [] }).catch(() => {});
-        await mi.reply({ embeds: [new Discord.EmbedBuilder()
+        await mi.reply(v2({ embeds: [new Discord.EmbedBuilder()
             .setTitle('⭐ Conversion réussie !')
             .setDescription(
                 `**${amount}** point(s) de réputation ajouté(s) à **${team.name}** !\n` +
@@ -97,6 +97,6 @@ module.exports = {
                 `Réputation totale : **${(freshTeam.rep || 0) + amount}** ⭐`
             )
             .setColor('#FEE75C')
-        ]});
+        ]}));
     }
 };

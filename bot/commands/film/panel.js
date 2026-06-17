@@ -34,11 +34,11 @@ module.exports = {
 
         const filmChannels = client.db.get(`film_channels_${guildId}`) || [];
         if (filmChannels.length > 0 && !filmChannels.includes(message.channel.id)) {
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setColor('#5865F2')
                 .setTitle('🎬 Salon incorrect')
                 .setDescription(`La commande \`${prefix}panel\` ne peut s'utiliser que dans le salon Film configuré.`)
-            ]});
+            ]}));
         }
 
         const films    = client.db.get(`films_${guildId}`);

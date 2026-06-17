@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 const { v4: uuidv4 } = require('uuid');
 
 module.exports = {
@@ -41,10 +42,10 @@ module.exports = {
         teams.push(team);
         client.db.set(`teams_${guildId}`, teams);
 
-        message.channel.send({ embeds: [new Discord.EmbedBuilder()
+        message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
             .setColor('#F1C40F').setTimestamp()
             .setTitle(`⚔️ Team créée !`)
             .setDescription(`La team **${name}** a été créée !\nID : \`${team.id}\`\n${price > 0 ? `Coût : -${price} ${coinEmoji}` : ''}`)
-        ]});
+        ]}));
     }
 };

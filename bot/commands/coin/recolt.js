@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "recolt",
@@ -29,11 +30,11 @@ module.exports = {
             const m = Math.floor((remaining % 3600000) / 60000);
             const s = Math.floor((remaining % 60000) / 1000);
             const timeStr = h > 0 ? `${h}h ${m}min` : m > 0 ? `${m}min ${s}s` : `${s}s`;
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setColor('#ED4245')
                 .setTitle('🌱 Récolte en attente…')
                 .setDescription(`Vos plantes ne sont pas encore prêtes !\nRevenez dans **${timeStr}**.`)
-            ]});
+            ]}));
         }
 
         const minDrugs = client.db.get(`illegal_recolt_min_${guildId}`) || 1;
@@ -47,7 +48,7 @@ module.exports = {
         const curPrice  = client.db.get(`illegal_drug_price_${guildId}`)      || 500;
         const coinEmoji = client.db.get(`coin_emoji_${guildId}`) || '<:coin:1510618513876717709>';
 
-        message.channel.send({ embeds: [new Discord.EmbedBuilder()
+        message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
             .setColor('#57F287').setTimestamp()
             .setTitle('🌿 Récolte effectuée !')
             .setDescription(
@@ -57,6 +58,6 @@ module.exports = {
                 `💰 Valeur estimée : **${curDrugs * curPrice} ${coinEmoji}**\n\n` +
                 `*Vendez vos drogues via \`${prefix}mobil\` → Contactes (Blanchisseur requis)*`
             )
-        ]});
+        ]}));
     }
 };

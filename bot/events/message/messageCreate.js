@@ -1,4 +1,5 @@
 const Discord = require('discord.js')
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: 'messageCreate',
@@ -85,18 +86,18 @@ module.exports = {
                 const isFilmCmd    = cmd.category === 'film' && !cmd.ownerOnly
 
                 if (isCoinCmd && coinChannels.length > 0 && !coinChannels.includes(message.channel.id)) {
-                    return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                    return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                         .setColor('#F1C40F')
                         .setTitle('💰 Salon incorrect')
                         .setDescription(`Cette commande n'est disponible que dans les salons **Coin** configurés.\n\nDemandez à un owner de vous indiquer le bon salon.`)
-                    ]}).catch(() => {})
+                    ]})).catch(() => {})
                 }
                 if (isFilmCmd && filmChannels.length > 0 && !filmChannels.includes(message.channel.id)) {
-                    return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                    return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                         .setColor('#5865F2')
                         .setTitle('🎬 Salon incorrect')
                         .setDescription(`Cette commande n'est disponible que dans les salons **Film** configurés.\n\nUtilisez le panel film dans le bon salon.`)
-                    ]}).catch(() => {})
+                    ]})).catch(() => {})
                 }
             }
 

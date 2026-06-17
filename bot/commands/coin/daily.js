@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "daily",
@@ -38,11 +39,11 @@ module.exports = {
 
         const total = client.db.get(`coin_hand_${userId}_${guildId}`) || 0;
         const coinEmoji = client.db.get(`coin_emoji_${guildId}`) || '<:coin:1510618513876717709>';
-        message.channel.send({ embeds: [new Discord.EmbedBuilder()
+        message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
             .setColor('#F1C40F').setTimestamp()
             .setTitle('💰 Daily réclamé !')
             .setDescription(`Vous avez reçu **${finalAmount} ${coinEmoji}** !\nEn main : **${total} ${coinEmoji}**`)
             .setThumbnail(message.author.displayAvatarURL({ dynamic: true }))
-        ]});
+        ]}));
     }
 };

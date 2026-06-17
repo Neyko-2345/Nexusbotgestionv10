@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "empedit",
@@ -42,11 +43,11 @@ module.exports = {
                 `  Prix: ${e.price} ${coinEmoji} | Gain: +${e.gain}/h | Salaire: ${e.salary}/j | Durée: ${e.duration}j | Coffre Rank min: ${e.minCoffreRank}`
             ).join('\n\n');
 
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('👥 Employés — Configuration serveur')
                 .setDescription(lines + `\n\n*\`${prefix}empedit <id> <stat> <valeur>\` pour modifier*`)
                 .setColor('#F1C40F')
-            ]});
+            ]}));
         }
 
         // ── reset ──
@@ -93,10 +94,10 @@ module.exports = {
 
         client.db.set(`ent_employees_${guildId}`, employees);
 
-        return message.reply({ embeds: [new Discord.EmbedBuilder()
+        return message.reply(v2({ embeds: [new Discord.EmbedBuilder()
             .setTitle(`✅ Employé modifié — ${emp.name}`)
             .setColor('#57F287').setTimestamp()
             .setDescription(`**${stat}** : \`${oldVal}\` → \`${stat === 'minrank' ? emp.minCoffreRank : val}\``)
-        ]});
+        ]}));
     }
 };

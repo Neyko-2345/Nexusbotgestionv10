@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "setprice",
@@ -37,11 +38,11 @@ module.exports = {
                 const val = client.db.get(dbKey);
                 return `**${k}** — ${val !== null && val !== undefined ? `${val} ${coinEmoji}` : 'non configuré'}`;
             });
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('💵 Prix configurés')
                 .setColor(color)
                 .setDescription(lines.join('\n'))
-            ]});
+            ]}));
         }
 
         if (!(type in priceKeys)) return message.reply(`Type inconnu. Disponibles : ${Object.keys(priceKeys).join(', ')}`);

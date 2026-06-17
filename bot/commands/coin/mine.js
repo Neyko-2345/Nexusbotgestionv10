@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 const DEFAULT_MINERAIS = [
     { name: 'Charbon',         emoji: '▪️',                                     value: 20,  chance: 5 },
@@ -66,11 +67,11 @@ module.exports = {
                 const remaining = CHARGE_COOLDOWN - timeSinceReset;
                 const m = Math.floor(remaining / 60000);
                 const s = Math.floor((remaining % 60000) / 1000);
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setColor('#ED4245')
                     .setTitle(`${wagonEmoji} ${wagonName} en rechargement…`)
                     .setDescription(`Votre **${wagonName}** recharge ses charges !\nRevenez dans **${m}m ${s}s** (**${MAX_CHARGES} charges** disponibles).`)
-                ]});
+                ]}));
             }
         }
 
@@ -113,7 +114,7 @@ module.exports = {
             chargesLine = `🔋 Charges épuisées — Recharge dans **15 min**`;
         }
 
-        message.channel.send({ embeds: [new Discord.EmbedBuilder()
+        message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
             .setColor('#F1C40F').setTimestamp()
             .setTitle(`${wagonEmoji} Mine — ${found.emoji} ${found.name}`)
             .setDescription(
@@ -123,6 +124,6 @@ module.exports = {
                 `${wagonEmoji} Utilisations de wagon : **${wagonUsesLeft}**\n` +
                 `*Inventaire : \`${P}minerais\` — Vendre : \`${P}sellminerais\`*`
             )
-        ]});
+        ]}));
     }
 };

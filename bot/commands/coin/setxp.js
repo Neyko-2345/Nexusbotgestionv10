@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "setxp",
@@ -24,7 +25,7 @@ module.exports = {
             const msgGain = client.db.get(`xp_msg_gain_${guildId}`) ?? 'non configuré';
             const vocalGain = client.db.get(`xp_vocal_gain_${guildId}`) ?? 'non configuré';
             const active = client.db.get(`xp_active_${guildId}`) !== false;
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('📊 Config XP')
                 .setColor(color)
                 .addFields({ name: 'Statut', value: active ? '✅ Actif' : '❌ Désactivé', inline: true })
@@ -32,7 +33,7 @@ module.exports = {
                 .addFields({ name: 'XP/min vocal', value: String(vocalGain), inline: true })
                 .addFields({ name: 'Niveaux', value: Object.entries(client.db.get(`xp_levels_${guildId}`) || { 1: 0, 2: 100, 3: 250, 4: 500, 5: 1000 })
                     .map(([lvl, xp]) => `Niveau ${lvl} : ${xp} XP`).join('\n'), inline: false })
-            ]});
+            ]}));
         }
 
         if (sub === 'msg') {
@@ -70,11 +71,11 @@ module.exports = {
 
         if (sub === 'listlevels') {
             const levels = client.db.get(`xp_levels_${guildId}`) || { 1: 0, 2: 100, 3: 250, 4: 500, 5: 1000 };
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🏅 Paliers de niveaux')
                 .setColor(color)
                 .setDescription(Object.entries(levels).sort((a,b) => a[0]-b[0]).map(([l, x]) => `Niveau **${l}** — ${x} XP`).join('\n'))
-            ]});
+            ]}));
         }
 
         message.reply(`Sous-commande inconnue. Options : msg, vocal, off, on, level, listlevels`);

@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "items",
@@ -27,7 +28,7 @@ module.exports = {
         if (!sub || sub === 'list') {
             const shopItems  = client.db.get(`shop_items_${guildId}`)      || [];
             const cshopItems = client.db.get(`convertshop_items_${guildId}`) || [];
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🛒 Items configurés')
                 .setColor(color)
                 .addFields({ name: `Shop Normal (${shopItems.length})`, value: shopItems.length > 0
@@ -36,7 +37,7 @@ module.exports = {
                 .addFields({ name: `ConvertShop ✨ (${cshopItems.length})`, value: cshopItems.length > 0
                         ? cshopItems.map(i => `\`${i.id}\` **${i.name}** — ${i.price} ✨`).join('\n')
                         : 'Vide', inline: false })
-            ]});
+            ]}));
         }
 
         if (sub === 'add') {

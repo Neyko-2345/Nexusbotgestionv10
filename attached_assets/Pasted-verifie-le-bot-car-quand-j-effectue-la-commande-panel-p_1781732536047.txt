@@ -1,0 +1,38 @@
+verifie le bot car quand j'effectue la commande &panel pour le bot film elle marche pas donc profite en pour verifier si d'autre commande fonctionne pas comme sa et regles tout sa .
+Ensuite dans l'embed de &entreprise il est sensee avoir une image en thumbnail mais je la vois en champs image dans l'embed donc rectifie sa .
+
+_
+
+Ensuite Dans le bot entier, pour CHAQUE embed qui possède un titre (setTitle ou texte # en début), je veux ajouter un séparateur visuel juste après le titre.
+
+OBJECTIF :
+Parcourir tous les fichiers du bot. Pour chaque message envoyé avec un embed (que ce soit un EmbedBuilder classique OU un ContainerBuilder Components V2) qui possède un titre, ajouter un séparateur visuel juste après le titre.
+
+COMMENT FAIRE SELON LE CAS :
+
+CAS 1 - L'embed est déjà un ContainerBuilder (Components V2) :
+→ Ajouter simplement un SeparatorBuilder après le TextDisplayBuilder du titre.
+new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
+
+CAS 2 - L'embed est un EmbedBuilder classique avec un titre :
+→ Convertir ce message en Components V2 (ContainerBuilder) en gardant exactement le même contenu (titre, description, fields, image, footer, couleur) et ajouter le SeparatorBuilder juste après le titre.
+→ Ajouter le flag obligatoire : flags: MessageFlags.IsComponentsV2
+→ Importer ce qui est nécessaire : ContainerBuilder, TextDisplayBuilder, SeparatorBuilder, SeparatorSpacingSize, MessageFlags depuis discord.js
+
+RÈGLES STRICTES :
+- NE CHANGE PAS le contenu du titre, de la description, des fields, images, footers
+- NE CHANGE PAS les boutons, leurs labels, styles, customId
+- NE CHANGE PAS la logique des interactions, collectors, interactionCreate
+- NE TOUCHE PAS aux embeds sans titre (laisse-les exactement comme ils sont)
+- NE SUPPRIME aucune fonctionnalité existante
+
+POUR CHAQUE FICHIER MODIFIÉ :
+1. Identifie tous les embeds avec titre
+2. Applique le bon cas (1 ou 2) selon la situation
+3. Vérifie que les imports sont complets dans chaque fichier
+4. Vérifie que le fichier compile sans erreur
+
+À LA FIN :
+- Liste tous les fichiers modifiés
+- Liste les commandes à tester en priorité
+- Confirme qu'aucune logique, bouton ou contenu n'a été modifié

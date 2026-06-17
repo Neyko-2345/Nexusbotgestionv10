@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 const DEFAULT_SHOP = [
     { name: 'Wagon',      emoji: '🚂', price: 200,   description: 'Permet de miner des minerais (3 charges / 15min)', type: 'wagon'      },
@@ -69,7 +70,7 @@ module.exports = {
             const illegalPrMin   = client.db.get(`illegal_price_min_${guildId}`) || 300;
             const illegalPrMax   = client.db.get(`illegal_price_max_${guildId}`) || 2000;
 
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('⚙️ Coinconfig — Configuration Globale')
                 .setColor(color)
                 .addFields({ name: '💰 Daily', value: `Montant : **${dailyAmt} ${coinEmoji}** | Cooldown : **${dailyCd}h**`, inline: true })
@@ -82,15 +83,15 @@ module.exports = {
                 .addFields({ name: '🛒 Shop', value: `**${shopItems}** articles configurés`, inline: true })
                 .addFields({ name: '📢 Salons Coin', value: channels, inline: true })
                 .setDescription(`*\`${prefix}coinconfig help\` — liste complète des commandes*`)
-            ]});
+            ]}));
         }
 
         if (sub === 'help') {
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('⚙️ Coinconfig — Toutes les commandes')
                 .setColor(color)
                 .setDescription(module.exports.usage.map(u => `\`${prefix}${u}\``).join('\n'))
-            ]});
+            ]}));
         }
 
         // ── daily ──
@@ -164,14 +165,14 @@ module.exports = {
             const robCd = Math.floor((client.db.get(`cooldown_rob_${guildId}`) || 1800000) / 60000);
             const fMin = client.db.get(`rob_fine_min_${guildId}`) || 20;
             const fMax = client.db.get(`rob_fine_max_${guildId}`) || 70;
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🦹 Config Rob')
                 .setColor(color)
                 .setDescription(
                     `Succès : **${robSuccess}%**\nCooldown : **${robCd}min**\nAmende échec : **${fMin}–${fMax} ${coinEmoji}**\n\n` +
                     `\`${prefix}coinconfig rob success <0-100>\`\n\`${prefix}coinconfig rob cooldown <minutes>\`\n\`${prefix}coinconfig rob fine <min> <max>\``
                 )
-            ]});
+            ]}));
         }
 
         // ── wagon ──
@@ -259,14 +260,14 @@ module.exports = {
             const gainMsg = client.db.get(`xp_msg_gain_${guildId}`) || 0;
             const lvlCh = client.db.get(`xp_levelup_channel_${guildId}`);
             const lvlLines = Object.entries(levels).sort((a,b)=>parseInt(a)-parseInt(b)).map(([l,x]) => `Niv. **${l}** → ${x} XP`).join('\n');
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🌟 Config XP')
                 .setColor(color)
                 .setDescription(
                     `Gain par message : **0–${gainMsg}** XP\nSalon level up : ${lvlCh ? `<#${lvlCh}>` : 'actuel'}\n\n${lvlLines}\n\n` +
                     `\`${prefix}coinconfig xp level <niveau> <xp_requis>\`\n\`${prefix}coinconfig xp gain <max_par_message>\``
                 )
-            ]});
+            ]}));
         }
 
         // ── shop ──
@@ -306,12 +307,12 @@ module.exports = {
                 return message.reply(`✅ **${shopItems[idx].name}** mis à jour — champ \`${field}\` : **${newVal}**`);
             }
             if (action === 'list') {
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🛒 Articles du shop').setColor(color)
                     .setDescription(shopItems.length > 0
                         ? shopItems.map(i => `${i.emoji} **${i.name}** — ${i.price} ${coinEmoji}\n*${i.description}*`).join('\n\n')
                         : 'Aucun article.')
-                ]});
+                ]}));
             }
             return message.reply(`Usage : \`${prefix}coinconfig shop add|remove|modify|list ...\``);
         }
@@ -381,7 +382,7 @@ module.exports = {
             const prMin        = client.db.get(`illegal_price_min_${guildId}`) || 300;
             const prMax        = client.db.get(`illegal_price_max_${guildId}`) || 2000;
 
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🌿 Config Illégal')
                 .setColor(color)
                 .setDescription(
@@ -400,7 +401,7 @@ module.exports = {
                     `\`${prefix}coinconfig illegal pricemin <coins>\`\n` +
                     `\`${prefix}coinconfig illegal pricemax <coins>\``
                 )
-            ]});
+            ]}));
         }
 
         message.reply(`Sous-commande inconnue. Utilisez \`${prefix}coinconfig help\` pour voir les options.`);

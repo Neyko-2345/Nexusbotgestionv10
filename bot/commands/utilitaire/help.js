@@ -35,13 +35,13 @@ module.exports = {
         if (args[0]) {
             const cmd = client.commands.get(args[0].toLowerCase()) || client.commands.find(c => c.aliases?.includes(args[0].toLowerCase()));
             if (!cmd) return message.reply(`Commande \`${args[0]}\` introuvable.`);
-            return message.reply({ embeds: [new Discord.EmbedBuilder()
+            return message.reply(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle(`📖 ${cmd.name}`)
                 .setDescription(cmd.description || 'Aucune description.')
                 .addFields({ name: 'Utilisation', value: cmd.usage?.map(u => `\`${prefix}${u}\``).join('\n') || `\`${prefix}${cmd.name}\`` })
                 .addFields({ name: 'Aliases', value: cmd.aliases?.length ? cmd.aliases.map(a => `\`${prefix}${a}\``).join(', ') : 'Aucun', inline: true })
                 .setColor(color)
-            ]});
+            ]}));
         }
 
         const row = new ActionRowBuilder().addComponents(

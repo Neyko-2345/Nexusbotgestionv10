@@ -95,13 +95,13 @@ module.exports = {
             const conv = convMap[i.customId];
             if (!conv) return;
 
-            const modal = new Discord.Modal()
+            const modal = new Discord.ModalBuilder()
                 .setTitle(`Convertir — ${conv.from} → ${conv.to}`)
                 .setCustomId(`conv_modal_${i.customId}`);
-            const amountInput = new Discord.TextInputComponent()
+            const amountInput = new Discord.TextInputBuilder()
                 .setCustomId('conv_amount')
                 .setLabel(`Combien de ${conv.from} à convertir ?`)
-                .setStyle('SHORT')
+                .setStyle(Discord.TextInputStyle.Short)
                 .setPlaceholder(`Ex: ${conv.rate}`)
                 .setRequired(true);
             modal.addComponents(new ActionRowBuilder().addComponents(amountInput));

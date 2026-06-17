@@ -5,11 +5,15 @@ const {
     SeparatorSpacingSize,
     MediaGalleryBuilder,
     MediaGalleryItemBuilder,
+    SectionBuilder,
+    ThumbnailBuilder,
     MessageFlags,
 } = require('discord.js');
 
 /**
  * Converts { embeds: [...], components: [...] } message options into Components V2.
+ * - Thumbnail displayed as section accessory (small corner image, NOT a full gallery image)
+ * - Visual separator added after the title when present
  * Preserves all other properties (ephemeral, content, allowedMentions, fetchReply, etc.)
  *
  * Usage:
@@ -24,37 +28,65 @@ function v2(opts) {
     const embed = embeds[0];
     const data  = (embed && embed.data) ? embed.data : {};
 
-    const lines = [];
-    if (data.author?.name) lines.push(`-# ${data.author.name}`);
-    if (data.title)        lines.push(`## ${data.title}`);
-    if (data.description)  lines.push(data.description);
-
-    if (data.fields?.length) {
-        for (const f of data.fields) {
-            lines.push(`\n**${f.name}**\n${f.value}`);
-        }
-    }
-
-    const content = lines.join('\n') || '\u200b';
-
     const container = new ContainerBuilder();
     if (data.color != null) container.setAccentColor(data.color);
 
-    container.addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(content)
-    );
+    const hasTitle = !!(data.author?.name || data.title);
 
-    const imageUrls = [];
-    if (data.image?.url)     imageUrls.push(data.image.url);
-    if (data.thumbnail?.url) imageUrls.push(data.thumbnail.url);
-    if (imageUrls.length) {
-        const mg = new MediaGalleryBuilder();
-        for (const url of imageUrls) {
-            mg.addItems(new MediaGalleryItemBuilder().setURL(url));
+    // ── Title section (with optional thumbnail accessory) ──
+    if (hasTitle) {
+        const titleLines = [];
+        if (data.author?.name) titleLines.push(`-# ${data.author.name}`);
+        if (data.title)        titleLines.push(`## ${data.title}`);
+        const titleContent = titleLines.join('\n') || '\u200b';
+
+        if (data.thumbnail?.url) {
+            container.addSectionComponents(
+                new SectionBuilder()
+                    .addTextDisplayComponents(new TextDisplayBuilder().setContent(titleContent))
+                    .setThumbnailComponent(new ThumbnailBuilder().setURL(data.thumbnail.url))
+            );
+        } else {
+            container.addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(titleContent)
+            );
         }
+
+        // Visual separator after title
+        container.addSeparatorComponents(
+            new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small).setDivider(true)
+        );
+    }
+
+    // ── Body (description + fields) ──
+    const bodyLines = [];
+    if (data.description) bodyLines.push(data.description);
+
+    if (data.fields?.length) {
+        for (const f of data.fields) {
+            bodyLines.push(`\n**${f.name}**\n${f.value}`);
+        }
+    }
+
+    if (bodyLines.length > 0) {
+        container.addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(bodyLines.join('\n'))
+        );
+    } else if (!hasTitle) {
+        // Empty embed — keep a placeholder so the message is never empty
+        container.addTextDisplayComponents(
+            new TextDisplayBuilder().setContent('\u200b')
+        );
+    }
+
+    // ── Image (large gallery image — thumbnail is handled separately above) ──
+    if (data.image?.url) {
+        const mg = new MediaGalleryBuilder();
+        mg.addItems(new MediaGalleryItemBuilder().setURL(data.image.url));
         container.addMediaGalleryComponents(mg);
     }
 
+    // ── Action rows ──
     const activeRows = components.filter(r => r && r.components && r.components.length > 0);
     if (activeRows.length) {
         container.addSeparatorComponents(

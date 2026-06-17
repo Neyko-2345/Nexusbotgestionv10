@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 const WORK_MESSAGES = [
     "a livré des colis", "a codé toute la nuit", "a travaillé au restaurant",
@@ -47,10 +48,10 @@ module.exports = {
 
         const total = client.db.get(`coin_hand_${userId}_${guildId}`) || 0;
         const coinEmoji = client.db.get(`coin_emoji_${guildId}`) || '<:coin:1510618513876717709>';
-        message.channel.send({ embeds: [new Discord.EmbedBuilder()
+        message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
             .setColor('#F1C40F').setTimestamp()
             .setTitle('💼 Travail effectué !')
             .setDescription(`${message.author} ${action} et a gagné **${amount} ${coinEmoji}** !\nEn main : **${total} ${coinEmoji}**`)
-        ]});
+        ]}));
     }
 };

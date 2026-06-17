@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "tbuy",
@@ -48,10 +49,10 @@ module.exports = {
             ];
             const lockType = args[1];
             if (!lockType) {
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🔒 Cadenas disponibles').setColor('#F1C40F')
                     .setDescription(locks.map(l => `**${l.name}** — ${l.cost} ${coinEmoji} — Puissance: +${l.power} — Durée: ${l.duration}h`).join('\n'))
-                ]});
+                ]}));
             }
             const lock = locks.find(l => l.id === lockType || l.name.toLowerCase().includes(lockType.toLowerCase()));
             if (!lock) return message.reply(`Cadenas inconnu.`);

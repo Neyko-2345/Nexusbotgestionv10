@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "setgain",
@@ -22,11 +23,11 @@ module.exports = {
                 const maxVal = client.db.get(`gain_${t}_max_${guildId}`);
                 return `**${t}** — ${val ?? 'non configuré'}${maxVal ? ` (max: ${maxVal})` : ''}`;
             });
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('📊 Gains actuels')
                 .setColor(color)
                 .setDescription(lines.join('\n'))
-            ]});
+            ]}));
         }
 
         if (!types.includes(type)) return message.reply(`Type inconnu. Disponibles : ${types.join(', ')}`);

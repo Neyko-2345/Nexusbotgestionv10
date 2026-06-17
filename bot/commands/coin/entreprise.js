@@ -72,7 +72,7 @@ module.exports = {
                     if (!notifEnabled) return;
                     const coinChannels = client.db.get(`coin_channels_${guildId}`) || [];
                     const chanMention  = coinChannels.length > 0 ? `<#${coinChannels[0]}>` : 'votre salon coin';
-                    message.author.send({ embeds: [new Discord.EmbedBuilder()
+                    message.author.send(v2({ embeds: [new Discord.EmbedBuilder()
                         .setTitle('🏦 Coffre d\'entreprise plein !')
                         .setColor('#F1C40F').setTimestamp()
                         .setDescription(
@@ -80,7 +80,7 @@ module.exports = {
                             `**Que faire ?**\n• Retirez les coins : faites \`${prefix}entreprise\` → **🏦 Coffre** → **💸 Retirer** dans ${chanMention}\n` +
                             `• Ou améliorez votre coffre : même chemin → **⬆️ Améliorer coffre**`
                         )
-                    ]}).catch(() => {});
+                    ]})).catch(() => {});
                 }
             }
 
@@ -224,7 +224,7 @@ module.exports = {
             // ── Guide ──
             if (i.customId === 'ent_guide') {
                 const coffreConf = getCoffreConf();
-                return i.reply({ embeds: [new Discord.EmbedBuilder()
+                return i.reply(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('📖 Guide Entreprise')
                     .setColor('#F1C40F')
                     .setDescription(
@@ -247,7 +247,7 @@ module.exports = {
                         `\`${prefix}entnotif\` — Activer/désactiver les DM coffre plein\n` +
                         `Statut : ${client.db.get(`ent_notif_${userId}_${guildId}`) !== false ? '✅ Activées' : '❌ Désactivées'}`
                     )
-                ], ephemeral: true });
+                ], ephemeral: true }));
             }
 
             // ── Afficher le coffre ──
@@ -292,11 +292,11 @@ module.exports = {
                     client.db.set(`ent_${userId}_${guildId}`, freshEnt);
                     client.db.add(`coin_hand_${userId}_${guildId}`, amount);
 
-                    await mi.reply({ embeds: [new Discord.EmbedBuilder()
+                    await mi.reply(v2({ embeds: [new Discord.EmbedBuilder()
                         .setTitle('💸 Retrait effectué !')
                         .setColor('#57F287').setTimestamp()
                         .setDescription(`**+${amount.toLocaleString()} ${coinEmoji}** retirés du coffre → votre main.\nCoffre restant : **${freshEnt.coffre.toLocaleString()} ${coinEmoji}**`)
-                    ]});
+                    ]}));
 
                     await msg.edit(v2({ embeds: [buildCoffreEmbed()], components: [coffreRow()] })).catch(() => {});
                 } catch {}
@@ -343,7 +343,7 @@ module.exports = {
                 client.db.set(`ent_${userId}_${guildId}`, entData);
 
                 // Rafraîchir la liste + envoyer confirmation
-                await i.reply({ embeds: [new Discord.EmbedBuilder()
+                await i.reply(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle(`✅ Coffre Rank ${selectedRank} acheté !`)
                     .setColor('#57F287').setTimestamp()
                     .setImage(selectedData.image)
@@ -351,7 +351,7 @@ module.exports = {
                         `Nouvelle capacité : **${selectedData.capacity.toLocaleString()} ${coinEmoji}**\n` +
                         `-${selectedData.price.toLocaleString()} ${coinEmoji} de votre main.`
                     )
-                ], ephemeral: true });
+                ], ephemeral: true }));
 
                 // Mettre à jour l'embed de la liste
                 await msg.edit(v2({

@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 const COFFRE_LEVELS_DEFAULT = [
     { rank: 1, capacity: 5000,   price: 0,     image: 'https://i.postimg.cc/rwFHZ99J/niveau1.png' },
@@ -36,11 +37,11 @@ module.exports = {
         const sub       = args[0];
 
         if (!sub) {
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('⚙️ EntConfig — Options disponibles')
                 .setColor(color)
                 .setDescription(module.exports.usage.map(u => `\`${prefix}${u}\``).join('\n'))
-            ]});
+            ]}));
         }
 
         if (sub === 'addemployee') {
@@ -64,13 +65,13 @@ module.exports = {
 
         if (sub === 'listemployees') {
             const employees = client.db.get(`ent_employees_${guildId}`) || [];
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('👥 Employés configurés')
                 .setColor(color)
                 .setDescription(employees.length > 0
                     ? employees.map(e => `\`${e.id}\` **${e.name}** — ${e.price} ${coinEmoji} | +${e.gain}/h | Salaire: ${e.salary}/j | Durée: ${e.duration}j`).join('\n')
                     : 'Aucun employé.')
-            ]});
+            ]}));
         }
 
         if (sub === 'addcoffre') {
@@ -93,13 +94,13 @@ module.exports = {
 
         if (sub === 'listcoffre') {
             const coffres = client.db.get(`ent_coffre_config_${guildId}`) || [];
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🏦 Coffres configurés')
                 .setColor(color)
                 .setDescription(coffres.length > 0
                     ? coffres.map(c => `**Rank ${c.rank}** — Capacité: ${c.capacity} ${coinEmoji} | Prix: ${c.price} ${coinEmoji}`).join('\n')
                     : 'Aucun coffre.')
-            ]});
+            ]}));
         }
 
         if (sub === 'settax') {

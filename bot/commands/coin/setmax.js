@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "setmax",
@@ -17,11 +18,11 @@ module.exports = {
 
         if (!type) {
             const lines = types.map(t => `**${t}** — max: ${client.db.get(`max_${t}_${guildId}`) ?? 'illimité'}`);
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('📏 Limites maximales')
                 .setColor(color)
                 .setDescription(lines.join('\n'))
-            ]});
+            ]}));
         }
 
         if (!types.includes(type)) return message.reply(`Type inconnu. Disponibles : ${types.join(', ')}`);

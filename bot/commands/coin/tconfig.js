@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "tconfig",
@@ -29,11 +30,11 @@ module.exports = {
         const sub       = args[0];
 
         if (!sub) {
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('⚙️ TConfig — Options')
                 .setColor(color)
                 .setDescription(module.exports.usage.map(u => `\`${prefix}${u}\``).join('\n'))
-            ]});
+            ]}));
         }
 
         if (sub === 'setcreate') {
@@ -64,11 +65,11 @@ module.exports = {
 
         if (sub === 'listranks') {
             const ranks = client.db.get(`team_ranks_${guildId}`) || ['Membre', 'Officier', 'Co-fondateur', 'Fondateur'];
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('⚔️ Rangs de team')
                 .setColor(color)
                 .setDescription(ranks.map((r, i) => `**${i + 1}.** ${r}`).join('\n'))
-            ]});
+            ]}));
         }
 
         if (sub === 'setarmytype') {
@@ -120,13 +121,13 @@ module.exports = {
 
         if (sub === 'listlocks') {
             const locks = client.db.get(`team_locks_${guildId}`) || [];
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🔒 Cadenas disponibles')
                 .setColor(color)
                 .setDescription(locks.length > 0
                     ? locks.map(l => `\`${l.id}\` **${l.name}** — ${l.cost} ${coinEmoji} | Puissance: ${l.power} | Durée: ${l.duration}h`).join('\n')
                     : 'Aucun cadenas.')
-            ]});
+            ]}));
         }
 
         message.reply(`Sous-commande inconnue. Tapez \`${prefix}tconfig\` pour voir les options.`);

@@ -37,7 +37,7 @@ module.exports = {
         if (activeEmps.length > 0) {
             const current = activeEmps[0];
             const daysLeft = Math.ceil(((current.duration || 3) * 86400000 - (now - current.hiredAt)) / 86400000);
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setColor('#ED4245')
                 .setTitle('❌ Employé déjà en poste')
                 .setDescription(
@@ -45,7 +45,7 @@ module.exports = {
                     `Vous ne pouvez avoir qu'**un seul employé à la fois**.\n` +
                     `Licenciez-le d'abord avec \`${prefix}licencier\`, puis recrutez un autre.`
                 )
-            ]});
+            ]}));
         }
 
         // Historique des employés déjà embauchés (tous, même expirés)

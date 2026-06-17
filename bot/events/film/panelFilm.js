@@ -98,14 +98,14 @@ module.exports = {
         // BOUTON : 🔎 Rechercher
         // ─────────────────────────────────────────────
         if (interaction.isButton() && interaction.customId === 'panel_film_search') {
-            const modal = new Discord.Modal()
+            const modal = new Discord.ModalBuilder()
                 .setTitle('🔎 Rechercher un film')
                 .setCustomId('modal_film_search');
             modal.addComponents(new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setLabel('🍿 Titre du film / série')
                     .setCustomId('film_search_input')
-                    .setStyle('SHORT')
+                    .setStyle(Discord.TextInputStyle.Short)
                     .setPlaceholder('Ex: Interstellar')
                     .setRequired(true)
             ));
@@ -116,31 +116,31 @@ module.exports = {
         // BOUTON : 💡 Suggérer
         // ─────────────────────────────────────────────
         if (interaction.isButton() && interaction.customId === 'panel_film_suggest') {
-            const modal = new Discord.Modal()
+            const modal = new Discord.ModalBuilder()
                 .setTitle('💡 Suggérer un film / série')
                 .setCustomId('modal_film_suggest');
             modal.addComponents(
                 new ActionRowBuilder().addComponents(
-                    new Discord.TextInputComponent()
+                    new Discord.TextInputBuilder()
                         .setLabel('🍿 Titre du film / série')
                         .setCustomId('suggest_titre')
-                        .setStyle('SHORT')
+                        .setStyle(Discord.TextInputStyle.Short)
                         .setPlaceholder('Ex: Avatar 3')
                         .setRequired(true)
                 ),
                 new ActionRowBuilder().addComponents(
-                    new Discord.TextInputComponent()
+                    new Discord.TextInputBuilder()
                         .setLabel('✏️ Genre')
                         .setCustomId('suggest_genre')
-                        .setStyle('SHORT')
+                        .setStyle(Discord.TextInputStyle.Short)
                         .setPlaceholder('Ex: Science-Fiction')
                         .setRequired(true)
                 ),
                 new ActionRowBuilder().addComponents(
-                    new Discord.TextInputComponent()
+                    new Discord.TextInputBuilder()
                         .setLabel('📝 Description (optionnelle)')
                         .setCustomId('suggest_desc')
-                        .setStyle('PARAGRAPH')
+                        .setStyle(Discord.TextInputStyle.Paragraph)
                         .setPlaceholder('Décrivez brièvement le film...')
                         .setRequired(false)
                 )
@@ -219,7 +219,7 @@ module.exports = {
                 if (filmChanId) {
                     const filmChan = interaction.guild.channels.cache.get(filmChanId);
                     if (filmChan) {
-                        filmChan.send({ embeds: [new Discord.EmbedBuilder()
+                        filmChan.send(v2({ embeds: [new Discord.EmbedBuilder()
                             .setTitle(`🍿 ${suggestData.titre}`)
                             .setDescription(
                                 `✅ **Suggestion acceptée !**\n\n` +
@@ -228,7 +228,7 @@ module.exports = {
                                 `\n*Suggéré par <@${suggestData.userId}> — accepté par ${interaction.user}*`
                             )
                             .setColor('#57F287').setTimestamp()
-                        ]}).catch(() => {});
+                        ]})).catch(() => {});
                     }
                 }
             }
@@ -247,11 +247,11 @@ module.exports = {
             const regex   = new RegExp(titre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
             const resultat = films.find(f => regex.test(f.nom));
             if (!resultat) {
-                return interaction.reply({ embeds: [new Discord.EmbedBuilder()
+                return interaction.reply(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🍿 Aucun résultat')
                     .setDescription(`Aucun film trouvé pour **\`${titre}\`**`)
                     .setColor('#ED4245')
-                ], ephemeral: true });
+                ], ephemeral: true }));
             }
 
             const embed = buildFilmEmbed(resultat, footer, client, guildId);
@@ -269,7 +269,7 @@ module.exports = {
                     const genres = getFilmGenres(resultat);
                     const cats   = getCategories(client, guildId);
                     const genre  = genres.map(g => cats.find(c => c.value === g)?.label || g).join(', ') || 'Non renseigné';
-                    logChan.send({ embeds: [new Discord.EmbedBuilder()
+                    logChan.send(v2({ embeds: [new Discord.EmbedBuilder()
                         .setTitle('🔎 Recherche — Résultat trouvé')
                         .setDescription(
                             `**Film :** ${resultat.nom}\n` +
@@ -278,7 +278,7 @@ module.exports = {
                             `**Terme de recherche :** \`${titre}\``
                         )
                         .setColor('#5865F2').setTimestamp()
-                    ]}).catch(() => {});
+                    ]})).catch(() => {});
                 }
             }
             return;

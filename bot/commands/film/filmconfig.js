@@ -62,7 +62,7 @@ module.exports = {
             const panelCfg    = client.db.get(`film_panel_config_${guildId}`) || {};
             const btnCfg      = client.db.get(`film_btn_config_${guildId}`)   || {};
 
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🎬 Configuration Bot Film')
                 .setDescription(
                     `**Salons film :** ${filmChans.map(id => `<#${id}>`).join(', ') || '`Non configuré`'}\n` +
@@ -77,12 +77,12 @@ module.exports = {
                     `*\`${prefix}filmconfig help\` pour voir toutes les commandes*`
                 )
                 .setColor('#5865F2')
-            ]});
+            ]}));
         }
 
         // ─────────────────── Help ───────────────────
         if (sub === 'help') {
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🎬 filmconfig — Commandes disponibles')
                 .setColor('#5865F2')
                 .setDescription(
@@ -116,7 +116,7 @@ module.exports = {
                     `\`${prefix}panelconfig\` — Config panel avancée (no/yes/valeur)\n\n` +
                     `**Catégories par défaut :**\n` + CATEGORIES.map(c => `\`${c.value}\``).join(', ')
                 )
-            ]});
+            ]}));
         }
 
         // ─────────────────── Suggestions (salon membres) ───────────────────
@@ -155,9 +155,9 @@ module.exports = {
                     const c = btnCfg[k] || {};
                     return `**${k}** — label: \`${c.label||'défaut'}\` | style: \`${c.style||'défaut'}\` | emoji: \`${c.emoji||'aucun'}\``;
                 }).join('\n');
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🔘 Config des boutons panel').setDescription(info).setColor('#5865F2')
-                ]});
+                ]}));
             }
 
             const BTN_IDS = {
@@ -201,7 +201,7 @@ module.exports = {
 
             if (!field) {
                 const panelCfg = client.db.get(`film_panel_config_${guildId}`) || {};
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🎬 Configuration du Panel Film')
                     .setColor(panelCfg.color || '#5865F2')
                     .setDescription(
@@ -218,10 +218,10 @@ module.exports = {
                         `• autre valeur → définit une valeur personnalisée\n` +
                         `Champs : ${PANEL_FIELDS.map(f=>`\`${f}\``).join(', ')}, \`reset\``
                     )
-                ]});
+                ]}));
             }
             if (field === 'variables') {
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('📌 Variables — Panelconfig')
                     .setColor('#5865F2')
                     .setDescription(
@@ -233,7 +233,7 @@ module.exports = {
                         `\`${prefix}filmconfig panelconfig description Bienvenue ! **{total}** titres disponibles sur **{guild}**.\`\n\n` +
                         `*\`${prefix}filmconfig panelconfig\` pour voir la config actuelle*`
                     )
-                ]});
+                ]}));
             }
             if (field === 'reset') {
                 client.db.delete(`film_panel_config_${guildId}`);
@@ -319,26 +319,26 @@ module.exports = {
                         ? { ...f, contenu: [...(f.contenu || []), { episode, lien }] }
                         : f
                 ));
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🎬 Épisode ajouté').setDescription(`Episode **${episode}** ajouté à **${nom}**`).setColor('#57F287')
-                ]});
+                ]}));
             }
             client.db.push(`films_${guildId}`, { nom, description, image, genre: categorie.toLowerCase(), contenu: [{ episode: isNaN(episode) ? 1 : episode, lien }] });
-            message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🎬 Film ajouté !')
                 .setDescription(`**${nom}** ajouté au catalogue`)
                 .addFields({ name: '🧩 Genre', value: CATEGORIES.find(c => c.value === categorie.toLowerCase())?.label || categorie, inline: true })
                 .addFields({ name: '📝 Description', value: description, inline: true })
                 .setImage(image).setColor('#57F287')
-            ]});
+            ]}));
             const logFilms = client.db.get(`logs.films_${guildId}`);
             if (logFilms) {
                 const logChan = message.guild.channels.cache.get(logFilms);
-                if (logChan) logChan.send({ embeds: [new Discord.EmbedBuilder()
+                if (logChan) logChan.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle(`🍿 Film ajouté dans \`${CATEGORIES.find(c=>c.value===categorie.toLowerCase())?.label||categorie}\``)
                     .setDescription(`Par **${message.author.username}**\n> Titre : \`${nom}\`\n> Description : ${description}`)
                     .setImage(image).setColor('#5865F2')
-                ]}).catch(() => {});
+                ]})).catch(() => {});
             }
             return;
         }
@@ -361,9 +361,9 @@ module.exports = {
             // Support multi-genre : film.genres (array) ou film.genre (string legacy)
             const getGenres = f => (f.genres && Array.isArray(f.genres)) ? f.genres : (f.genre ? [f.genre] : []);
             const filtered  = catFilter ? films.filter(f => getGenres(f).includes(catFilter)) : films;
-            if (filtered.length === 0) return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            if (filtered.length === 0) return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🎬 Catalogue vide').setDescription(`Aucun film${catFilter ? ` dans \`${catFilter}\`` : ''}.`).setColor('#ED4245')
-            ]});
+            ]}));
             const ITEMS_PER_PAGE = 15;
             const chunks = [];
             for (let i = 0; i < filtered.length; i += ITEMS_PER_PAGE) chunks.push(filtered.slice(i, i + ITEMS_PER_PAGE));
@@ -418,12 +418,12 @@ module.exports = {
                 return message.reply(`✅ Catégories remises aux ${CATEGORIES.length} catégories par défaut.`);
             }
 
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle(`📋 Catégories — ${currentCats.length} configurée(s)`)
                 .setDescription(currentCats.map((c, i) => `**${i + 1}.** \`${c.value}\` — ${c.label}`).join('\n'))
                 .setColor('#5865F2')
                 
-            ]});
+            ]}));
         }
 
         // ─────────────────── filmembed ───────────────────
@@ -433,7 +433,7 @@ module.exports = {
             const cfg    = client.db.get(`film_embed_config_${guildId}`) || {};
 
             if (action === 'variables') {
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('📌 Variables — Embed Film')
                     .setColor('#5865F2')
                     .setDescription(
@@ -447,7 +447,7 @@ module.exports = {
                         `\`${prefix}filmconfig filmembed description Genre : {genre} | {nbEpisodes} épisode(s)\`\n\n` +
                         `*\`${prefix}filmconfig filmembed info\` pour voir la config actuelle*`
                     )
-                ]});
+                ]}));
             }
 
             if (action === 'reset') {
@@ -456,7 +456,7 @@ module.exports = {
             }
 
             if (action === 'info') {
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🎬 Config Embed Film')
                     .setColor(cfg.color || '#5865F2')
                     .setDescription(
@@ -465,7 +465,7 @@ module.exports = {
                         `**Description :** ${cfg.description ? '*(configurée)*' : '*(défaut : champs genre/description/épisodes)*'}\n\n` +
                         `\`${prefix}filmconfig filmembed variables\` — Voir les variables dispo`
                     )
-                ]});
+                ]}));
             }
 
             if (action === 'color') {

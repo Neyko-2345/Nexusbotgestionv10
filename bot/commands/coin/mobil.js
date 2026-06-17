@@ -118,37 +118,37 @@ module.exports = {
 
             if (choice === 'bourse') {
                 await i.update(v2({ embeds: [buildEmbed()], components: [buildSelectRow()] }));
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('📈 Bourse des Drogues')
                     .setDescription(`Prix actuel de la drogue : **${curPrice} ${coinEmoji}**\n*Le prix change toutes les heures.*`)
                     .setColor('#F1C40F')
-                ]}).then(m => setTimeout(() => m.delete().catch(() => {}), 15000));
+                ]})).then(m => setTimeout(() => m.delete().catch(() => {}), 15000));
             }
 
             if (choice === 'drogues') {
                 await i.update(v2({ embeds: [buildEmbed()], components: [buildSelectRow()] }));
-                return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+                return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('💊 Stock de drogues')
                     .setDescription(`Vous avez **${curDrugs}** drogue(s) en stock.\nValeur estimée : **${curDrugs * curPrice} ${coinEmoji}**`)
                     .setColor('#F1C40F')
-                ]}).then(m => setTimeout(() => m.delete().catch(() => {}), 15000));
+                ]})).then(m => setTimeout(() => m.delete().catch(() => {}), 15000));
             }
 
             if (choice === 'donner') {
                 if (curDrugs <= 0) return i.update(v2({ embeds: [buildEmbed()], components: [buildSelectRow()] }));
-                const modal = new Discord.Modal()
+                const modal = new Discord.ModalBuilder()
                     .setTitle('📱 Donner des drogues')
                     .setCustomId('mobil_donner');
                 modal.addComponents(
                     new ActionRowBuilder().addComponents(
-                        new Discord.TextInputComponent()
+                        new Discord.TextInputBuilder()
                             .setCustomId('donner_target').setLabel('Mention ou ID du destinataire')
-                            .setStyle('SHORT').setRequired(true)
+                            .setStyle(Discord.TextInputStyle.Short).setRequired(true)
                     ),
                     new ActionRowBuilder().addComponents(
-                        new Discord.TextInputComponent()
+                        new Discord.TextInputBuilder()
                             .setCustomId('donner_amount').setLabel('Nombre de drogues à donner')
-                            .setStyle('SHORT').setPlaceholder('Ex: 1').setRequired(true)
+                            .setStyle(Discord.TextInputStyle.Short).setPlaceholder('Ex: 1').setRequired(true)
                     )
                 );
                 await i.showModal(modal);

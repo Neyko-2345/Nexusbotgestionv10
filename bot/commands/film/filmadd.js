@@ -43,55 +43,55 @@ module.exports = {
         const guildId = message.guild.id;
         const cats    = getCategories(client, guildId);
 
-        const modal = new Discord.Modal()
+        const modal = new Discord.ModalBuilder()
             .setTitle('🎬 Ajouter un Film / une Série')
             .setCustomId('filmadd_modal');
 
         modal.addComponents(
             new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setCustomId('filmadd_titre')
                     .setLabel('Titre du film / de la série')
-                    .setStyle('SHORT')
+                    .setStyle(Discord.TextInputStyle.Short)
                     .setRequired(true)
                     .setPlaceholder('Ex: Interstellar')
             ),
             new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setCustomId('filmadd_genre')
                     .setLabel('Genre(s) — séparez par ", " si plusieurs')
-                    .setStyle('SHORT')
+                    .setStyle(Discord.TextInputStyle.Short)
                     .setRequired(true)
                     .setPlaceholder('Ex: action   ou   action, thriller')
             ),
             new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setCustomId('filmadd_description')
                     .setLabel('Description (optionnel)')
-                    .setStyle('PARAGRAPH')
+                    .setStyle(Discord.TextInputStyle.Paragraph)
                     .setRequired(false)
                     .setPlaceholder('Courte description du film...')
             ),
             new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setCustomId('filmadd_image')
                     .setLabel('URL de l\'image / affiche (optionnel)')
-                    .setStyle('SHORT')
+                    .setStyle(Discord.TextInputStyle.Short)
                     .setRequired(false)
                     .setPlaceholder('https://...')
             ),
             new ActionRowBuilder().addComponents(
-                new Discord.TextInputComponent()
+                new Discord.TextInputBuilder()
                     .setCustomId('filmadd_lien')
                     .setLabel('Lien de visionnage + n° épisode (obligatoire)')
-                    .setStyle('SHORT')
+                    .setStyle(Discord.TextInputStyle.Short)
                     .setRequired(true)
                     .setPlaceholder('https://... (épisode 1 par défaut)')
             )
         );
 
         try {
-            const infoMsg = await message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            const infoMsg = await message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🎬 Ajouter un film — Catégories disponibles')
                 .setDescription(
                     cats.map(c => `\`${c.value}\` — ${c.label}`).join('\n') +
@@ -99,7 +99,7 @@ module.exports = {
                     `*\`${prefix}filmconfig categories\` pour gérer les catégories*`
                 )
                 .setColor('#5865F2')
-            ]});
+            ]}));
 
             const sent = await message.reply(v2({ embeds: [new Discord.EmbedBuilder()
                 .setColor('#5865F2')
@@ -163,11 +163,11 @@ module.exports = {
                 client.db.set(`films_${guildId}`, updated);
                 await sent.edit({ components: [] }).catch(() => {});
                 infoMsg.delete().catch(() => {});
-                return mi.reply({ embeds: [new Discord.EmbedBuilder()
+                return mi.reply(v2({ embeds: [new Discord.EmbedBuilder()
                     .setTitle('🎬 Épisode ajouté')
                     .setDescription(`Épisode **${episode}** ajouté à **${titre}**.`)
                     .setColor('#57F287')
-                ]});
+                ]}));
             }
 
             // Nouveau film — genres stockés comme array, genre = 1er pour rétro-compat

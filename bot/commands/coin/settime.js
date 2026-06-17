@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "settime",
@@ -22,11 +23,11 @@ module.exports = {
                 const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), s = Math.floor((ms % 60000) / 1000);
                 return `**${t}** — ${h > 0 ? `${h}h ` : ''}${m > 0 ? `${m}m ` : ''}${s > 0 ? `${s}s` : ''}`;
             });
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('⏱️ Cooldowns actuels')
                 .setColor(color)
                 .setDescription(lines.join('\n'))
-            ]});
+            ]}));
         }
 
         if (!types.includes(type)) return message.reply(`Type inconnu. Disponibles : ${types.join(', ')}`);

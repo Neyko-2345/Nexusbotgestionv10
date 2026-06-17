@@ -1,4 +1,5 @@
 const Discord = require('discord.js');
+const { v2 } = require('../../utils/v2');
 
 module.exports = {
     name: "setrole",
@@ -19,11 +20,11 @@ module.exports = {
                 const roleId = client.db.get(`required_role_${t}_${guildId}`);
                 return `**${t}** — ${roleId ? `<@&${roleId}>` : 'Tout le monde'}`;
             });
-            return message.channel.send({ embeds: [new Discord.EmbedBuilder()
+            return message.channel.send(v2({ embeds: [new Discord.EmbedBuilder()
                 .setTitle('🎭 Rôles requis')
                 .setColor(color)
                 .setDescription(lines.join('\n'))
-            ]});
+            ]}));
         }
 
         if (!types.includes(type)) return message.reply(`Type inconnu. Disponibles : ${types.join(', ')}`);
