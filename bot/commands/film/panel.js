@@ -88,9 +88,9 @@ module.exports = {
         if (panelCfg.image)     embed.setImage(panelCfg.image);
 
         const row = new ActionRowBuilder().addComponents(
-            makeBtn('panel_film_search',   '🔎 Rechercher', 'SECONDARY'),
-            makeBtn('panel_film_suggest',  '💡 Suggérer',   'SECONDARY'),
-            makeBtn('panel_film_catalogue','📋 Catalogue',  'PRIMARY'),
+            makeBtn('panel_film_search',   '🔎 Rechercher', Discord.ButtonStyle.Secondary),
+            makeBtn('panel_film_suggest',  '💡 Suggérer',   Discord.ButtonStyle.Secondary),
+            makeBtn('panel_film_catalogue','📋 Catalogue',  Discord.ButtonStyle.Primary),
         );
 
         message.channel.send(v2({ embeds: [embed], components: [row] }));
