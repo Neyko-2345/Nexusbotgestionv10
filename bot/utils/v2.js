@@ -44,7 +44,7 @@ function v2(opts) {
             container.addSectionComponents(
                 new SectionBuilder()
                     .addTextDisplayComponents(new TextDisplayBuilder().setContent(titleContent))
-                    .setThumbnailComponent(new ThumbnailBuilder().setURL(data.thumbnail.url))
+                    .setThumbnailAccessory(new ThumbnailBuilder().setURL(data.thumbnail.url))
             );
         } else {
             container.addTextDisplayComponents(
