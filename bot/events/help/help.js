@@ -85,7 +85,14 @@ module.exports = {
 
             await interaction.update(v2({ embeds: [pages[0]], components: [buildPageRow(0)] }));
 
-            const col = interaction.message.createMessageComponentCollector({ time: 120000 });
+            // Stop existing collector on this message to prevent double-execution
+            const msgId = interaction.message.id;
+            if (!client._helpCollectors) client._helpCollectors = new Map();
+            if (client._helpCollectors.has(msgId)) client._helpCollectors.get(msgId).stop('replaced');
+
+            const col = interaction.message.createMessageComponentCollector({ filter: i => i.user.id === (authorId || i.user.id), time: 120000 });
+            client._helpCollectors.set(msgId, col);
+
             col.on('collect', async i => {
                 if (authorId && i.user.id !== authorId) return i.reply({ content: 'Ce menu ne vous appartient pas.', ephemeral: true });
                 if (i.customId === 'hp_back_coin') {
@@ -97,7 +104,10 @@ module.exports = {
                 if (i.customId === 'hp_next') page = Math.min(pages.length - 1, page + 1);
                 await i.update(v2({ embeds: [pages[page]], components: [buildPageRow(page)] }));
             });
-            col.on('end', () => interaction.message.edit({ components: [] }).catch(() => {}));
+            col.on('end', (_, reason) => {
+                client._helpCollectors?.delete(msgId);
+                if (reason !== 'replaced') interaction.message.edit({ components: [] }).catch(() => {});
+            });
         }
     }
 };

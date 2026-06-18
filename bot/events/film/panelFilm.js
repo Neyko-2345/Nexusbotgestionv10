@@ -378,14 +378,24 @@ module.exports = {
 
             await interaction.update(v2({ embeds: [buildPage(0)], components: [buildNavRow(0)] }));
 
-            const col = interaction.message.createMessageComponentCollector({ time: 60000 });
+            // Stop existing collector on this message to prevent double-execution
+            const msgId = interaction.message.id;
+            if (!interaction.client._filmCatalogueCollectors) interaction.client._filmCatalogueCollectors = new Map();
+            if (interaction.client._filmCatalogueCollectors.has(msgId)) interaction.client._filmCatalogueCollectors.get(msgId).stop('replaced');
+
+            const col = interaction.message.createMessageComponentCollector({ filter: i => i.user.id === interaction.user.id, time: 60000 });
+            interaction.client._filmCatalogueCollectors.set(msgId, col);
+
             col.on('collect', async i => {
                 if (i.user.id !== interaction.user.id) return i.reply({ content: 'Ce menu ne vous appartient pas.', ephemeral: true });
                 if (i.customId === 'cat_prev') page = Math.max(0, page - 1);
                 if (i.customId === 'cat_next') page = Math.min(pages.length - 1, page + 1);
                 await i.update(v2({ embeds: [buildPage(page)], components: [buildNavRow(page)] }));
             });
-            col.on('end', () => interaction.message.edit({ components: [] }).catch(() => {}));
+            col.on('end', (_, reason) => {
+                interaction.client._filmCatalogueCollectors?.delete(msgId);
+                if (reason !== 'replaced') interaction.message.edit({ components: [] }).catch(() => {});
+            });
         }
     }
 };

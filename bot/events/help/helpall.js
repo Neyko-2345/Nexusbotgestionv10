@@ -95,7 +95,14 @@ module.exports = {
 
             await interaction.update(v2({ embeds: [pages[0]], components: [buildRow(0)] }));
 
-            const col = interaction.message.createMessageComponentCollector({ time: 120000 });
+            // Stop existing collector on this message to prevent double-execution
+            const msgId = interaction.message.id;
+            if (!client._helpallCollectors) client._helpallCollectors = new Map();
+            if (client._helpallCollectors.has(msgId)) client._helpallCollectors.get(msgId).stop('replaced');
+
+            const col = interaction.message.createMessageComponentCollector({ filter: i => !authorId || i.user.id === authorId, time: 120000 });
+            client._helpallCollectors.set(msgId, col);
+
             col.on('collect', async i => {
                 if (authorId && i.user.id !== authorId) return i.reply({ content: 'Ce menu ne vous appartient pas.', ephemeral: true });
                 if (i.customId.startsWith('helpall_back_')) {
@@ -119,7 +126,10 @@ module.exports = {
                 if (i.customId.startsWith('helpall_next_')) page = Math.min(pages.length - 1, page + 1);
                 await i.update(v2({ embeds: [pages[page]], components: [buildRow(page)] }));
             });
-            col.on('end', () => interaction.message.edit({ components: [] }).catch(() => {}));
+            col.on('end', (_, reason) => {
+                client._helpallCollectors?.delete(msgId);
+                if (reason !== 'replaced') interaction.message.edit({ components: [] }).catch(() => {});
+            });
         }
     }
 };

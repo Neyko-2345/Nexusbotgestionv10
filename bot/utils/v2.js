@@ -21,7 +21,8 @@ const {
  *   interaction.reply(v2({ embeds: [embed], components: [row], ephemeral: true }))
  */
 function v2(opts) {
-    const { embeds, components = [], flags: existingFlags = 0, ...rest } = opts;
+    const { embeds, components = [], flags: existingFlags = 0, ephemeral, ...rest } = opts;
+    const ephemeralFlag = ephemeral ? MessageFlags.Ephemeral : 0;
 
     if (!embeds || !embeds.length) return opts;
 
@@ -100,7 +101,7 @@ function v2(opts) {
     return {
         ...rest,
         components: [container],
-        flags: existingFlags | MessageFlags.IsComponentsV2,
+        flags: existingFlags | ephemeralFlag | MessageFlags.IsComponentsV2,
     };
 }
 
