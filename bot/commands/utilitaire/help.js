@@ -2,6 +2,10 @@ const Discord = require('discord.js');
 const { v2 } = require('../../utils/v2');
 const { ActionRowBuilder, StringSelectMenuBuilder, ButtonBuilder } = require('discord.js');
 
+const CARTE_SUBCATS = [
+    { key: 'carte_main', label: '<:icontb:1516711894122237962> Cartes', names: ['booster', 'inventaire', 'collection'] },
+];
+
 const COIN_SUBCATS = [
     { key: 'coin_eco',        label: '💰 Économie',       names: ['balance','deposit','withdraw','pay','daily','work','profile','top','convert','drop','rob','rep'] },
     { key: 'coin_casino',     label: '🎰 Casino / Jeux',  names: ['casino','slots','blackjack','pfc','crash'] },
@@ -44,18 +48,20 @@ module.exports = {
             ]}));
         }
 
+        const ALL_SUBCATS = [...CARTE_SUBCATS, ...COIN_SUBCATS];
+
         const row = new ActionRowBuilder().addComponents(
             new StringSelectMenuBuilder()
                 .setCustomId('help_coin_sub_select')
                 .setPlaceholder('Choisir une catégorie...')
-                .addOptions(COIN_SUBCATS.map(s => ({ label: s.label, value: s.key })))
+                .addOptions(ALL_SUBCATS.map(s => ({ label: s.label.replace(/<:[^>]+>/g, '').trim() || s.label, value: s.key })))
         );
 
         const embed = new Discord.EmbedBuilder()
             .setTitle('💰 Bot Coin — Aide')
             .setDescription(
                 `Sélectionnez une catégorie dans le menu ci-dessous.\n\n` +
-                COIN_SUBCATS.map(s => `**${s.label}**`).join('\n') +
+                ALL_SUBCATS.map(s => `**${s.label}**`).join('\n') +
                 `\n\n*\`${prefix}help [commande]\` pour les détails d'une commande*`
             )
             .setColor('#F1C40F');

@@ -1,0 +1,218 @@
+Je veux que tu ajoutes un système de cartes complet à mon bot Discord (discord.js v14). Lis bien TOUT avant de commencer. Voici les fichiers texte joints déjà qui contiennent toutes les cartes (chaque ligne = une carte, format : Nom - lien_image - valeur_en_coins ). Intègre TOUTES les cartes de TOUS les fichiers dans data/cartes.json ou autre il faut les stocker pour que tu les reprennet pour se que je vais te dire la . Si jamais tu a des question ou quoi avant de commencer c'est possible .
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 FICHIER DE DONNÉES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Crée data/cartes.json avec toutes les cartes des fichiers joints. Format :
+[
+  { "nom": "Nom", "image": "lien", "valeur": 50 }
+]
+
+Chaque carte est identifiée de manière UNIQUE par la combinaison nom + image + valeur. Deux cartes avec le même nom mais image ou valeur différente sont deux cartes DISTINCTES.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💰 CATÉGORIES DE VALEUR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Les cartes sont classées en 6 catégories selon leur valeur se classement il est pour toi seulement pour que tu puisse retrouver les carte etc etc chercher dans les bonne catégories :
+- Catégorie 1 : 50 coins
+- Catégorie 2 : 200 à 300 coins
+- Catégorie 3 : 500 à 750 coins
+- Catégorie 4 : 1000 à 3000 coins
+- Catégorie 5 : 5000 à 10000 coins
+- Catégorie 6 : 20000 à 70000 coins
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🛒 COMMANDE &booster
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Crée la commande &booster , elle doit : 
+
+Envoie un message Components V2 (ContainerBuilder, flags: MessageFlags.IsComponentsV2) avec :
+- Titre : <:emoji_294:1516712949694332928> Shop Boosters
+- Séparateur après le titre
+- Description listant les 3 boosters disponibles :
+  • <:emoji_295:1516713823552278598> Booster Classique — 1 000 coins — Idéal pour débuter sa collection
+  • <:emoji_296:1516713844985036891> Booster Premium — 10 000 coins — Contient souvent de bonnes cartes
+  • <:emoji_297:1516713877662863522> Booster Légendaire — 50 000 coins — Le top du top pour les collectionneurs
+- Séparateur
+- 3 boutons dans l'embed : Acheter Classique, Acheter Premium, Acheter Légendaire
+
+Quand un bouton est cliqué :
+1. Vérifier que l'utilisateur a assez de coins en mains (utiliser le système de coins existant dans le bot)
+2. Si pas assez : message éphémère d'erreur "Tu n'as pas assez de coins !"
+3. Si assez : débiter les coins, ajouter 1 booster du type acheté dans l'inventaire de l'utilisateur que on va voir juste après (base de données), modifier l'embed pour afficher "✅ Achat confirmé ! Tu possèdes maintenant X booster(s) [type]. Fais &inventaire pour ouvrir ton booster, puis &collection pour voir ta collection."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎲 ALGORITHME DE TIRAGE DES BOOSTERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RÈGLES COMMUNES À TOUS LES BOOSTERS :
+- 10 cartes par booster
+- Toutes les 300 cartes sont disponibles pour tous les boosters, sans restriction par catégorie
+- Chaque carte a la même probabilité d'être tirée (pas de biais lié au nombre de cartes dans une catégorie)
+- Les meilleures cartes du pack (les plus chères obtenues) ont plus de chances de tomber en 2ème moitié (positions 6 à 10) mais peuvent aussi tomber avant
+- Seul le TOTAL des 10 cartes doit respecter les règles min/max (pas de minimum par carte individuelle)
+- Une marge de ±50 coins pour le Classique, ±200 pour le Premium, ±500 pour le Légendaire est tolérée
+
+BOOSTER CLASSIQUE :
+- Total des 10 cartes : entre 500 et 2000 coins (±50 de marge)
+- Toutes les cartes sont tirables
+- Probabilité égale pour chaque carte
+
+BOOSTER PREMIUM :
+- Total des 10 cartes : entre 5000 et 20000 coins (±200 de marge)
+- Toutes les cartes sont tirables
+- Probabilité égale pour chaque carte
+
+BOOSTER LÉGENDAIRE :
+- Total des 10 cartes : entre 20000 et 70000 coins (±500 de marge)
+- Toutes les cartes sont tirables
+- Probabilité égale pour chaque carte
+- Les cartes à très haute valeur (>55000) doivent avoir une probabilité légèrement réduite
+
+ALGORITHME (à implémenter pour les 3 boosters) :
+Utilise un algorithme de tirage aléatoire avec backtracking : tire les cartes une par une aléatoirement (probabilité égale), vérifie à chaque tirage que le total restant est encore atteignable avec les cartes restantes à tirer, sinon retente. Assure que le total final respecte le min/max du booster.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎒 COMMANDE &inventaire
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Crée une commande &inventaire , elle doit :
+
+Si l'utilisateur n'a aucun booster : message "Tu n'as aucun booster ! Achètes-en un avec &booster ."
+
+Sinon envoie un message Components V2 avec :
+- Titre : <:icontb:1516711894122237962> Inventaire de [pseudo]
+- Séparateur après le titre
+- Liste de tous les boosters possédés avec leur quantité (ex: <:emoji_296:...> Booster Premium x2)
+- Séparateur
+- Un bouton "Ouvrir" par type de booster possédé (ex: "Ouvrir Classique", "Ouvrir Premium", "Ouvrir Légendaire" tout sa dans l'embed)
+
+Quand on clique sur un bouton Ouvrir :
+1. Retirer 1 booster du type concerné de l'inventaire en base de données (l'inventaire sera actualisé au prochain &inventaire)
+2. Générer les 10 cartes selon l'algorithme de tirage du booster concerné
+3. Sauvegarder immédiatement les 10 cartes dans la collection de l'utilisateur
+4. Modifier l'embed pour afficher l'ouverture du booster (voir ci-dessous)
+
+EMBED D'OUVERTURE DU BOOSTER (remplace l'embed inventaire donc toujours en componen V2) :
+
+- Page 0 (couverture) : 
+image https://i.postimg.cc/s2hyKCzQ/IMG-5097.png, 
+titre = <:emoji_294:1516712949694332928> + nom du booster ( Booster classique , etc ... )
+séparateur
+description = "Voici ton booster ! Défile les pages et découvre tes cartes en utilisant les boutons. Ce booster contient 10 cartes. Chaque carte ouverte est directement sauvegardée dans ta collection." 
+séparateur 
+Boutons : Suivant ➡️
+
+- Pages 1 à 10 (une carte par page) : 
+
+titre = <:icontb:1516711894122237962> Carte .. / 10 ( change pour chaque carte donc chaque page avec le nombre de la carte sur /10 le total de carte ) ,
+description = **nom de la carte** + retour à la ligne + Valeur : `<valeur en coins>` <:coin:1510618513876717709> ,  
+image = lien image de la carte, 
+séparateur 
+Boutons ( dans l'embee avec component v2) : ⬅️ Précédent et Suivant ➡️ (sauf page 10 où Suivant devient "📋 Résumé")
+
+- Page résumé (après page 10) : 
+
+titre =  "✅ Résumé | Booster [nom]",
+séparateur 
+description = liste des 10 cartes (une par ligne : • **nom** — `valeur coins` ), 
+image = dernière carte obtenue, 
+séparateur 
+footer = "Toutes les cartes sont dans ta collection." Aucun bouton.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📦 COMMANDE &collection
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Crée une commande &collection , elle doit :
+
+Si collection vide : message "Ta collection est vide ! Commence par acheter un booster avec &booster."
+
+Sinon envoie un message Components V2 avec :
+PARTIE FIXE (ne change jamais lors des changements de page) :
+- Titre : 📦 Collection de [pseudo] 
+- Description : **Total de cartes** : `X` <:icontb:1516711894122237962> + retour a la ligne + **Valeur totale** : `X` <:coin:1510618513876717709>
+- Séparateur
+
+PARTIE VARIABLE (change à chaque page) ( dans le meme embed et juste a la suite de la partie fixe en haut plus presicement a la suite de separateue de en haut ) :
+- Description ou texte ou jsp : **Nom de la carte** (avec exemplaires si >1 : "**Nom de la carte** — x3")
+- **Valeur** : `valeur de la carte en coins` <:coin:1510618513876717709>
+- Image de la carte
+- Boutons navigation : ⬅️ Précédent | Suivant ➡️
+
+PARTIE FIXE BAS (ne change jamais) ( toujours dans le meme embed a la suite de se qu'il y a en haut donc a la suite des boutons de navigation la fin de la partie variable ):
+- Séparateur
+- Bouton "🗑️ Tout vendre" et bouton "💰 Vendre 1"
+
+BOUTON TOUT VENDRE :
+- Ouvre un embed éphémère de confirmation avec la valeur totale et 2 boutons : Confirmer et Annuler
+- Confirmer : vend toutes les cartes, crédite les coins donc donne tout les valeur en coins a l'utilisateur, supprime toute la collection, modifie l'embed principal en "Collection vendue ! Vous avez obtenu X coins. Faites &booster pour reremplir votre collection."
+- Annuler : supprime/rejette l'embed éphémère et touche pas au reste comme si le bouton tout vendre avait pas été cliquer 
+
+BOUTON VENDRE 1 :
+- Ouvre un Modal demandant le nom exact de la carte à vendre
+- Si une seule carte correspond (nom + image + valeur) : supprimer 1 exemplaire, créditer les coins, actualiser l'embed (reste sur la même page ( si c'etait la page de la carte vendu beh sa reviens a la page précédente actualisant et supprimer la carte vendu de l'embed et de la collection ducoup , affiche x-1 exemplaires), envoyer embed éphémère "La carte [nom] a été vendue ! Vous avez obtenu X coins."
+- Si plusieurs cartes différentes correspondent au même nom : embed éphémère listant toutes les cartes trouvées avec leur un chiffre dans la liste genre 1 . nom et valeur, et un bouton qui ouvre un modal ou on rentre les chiffre de la liste que on veut vendre et sa vend la carte associer ducoup genre on met juste 1. sa vend la carte qui est en 1. dans la liste et si on veut en vendre plusieur on met 1., 2., ... pour les carte et si on veut vendre toute la liste trouver pour se même nom on met juste all dans le modal mais sa tout sa doit s'afficher pour aider l'utilisateur dans le modal et les carte une fois vendu sa fait pareil que tout sa supprime de la collection actualise l'embed de collection et donne la valeur des carte en coins a l'utilisateur 
+- Si exemplaires multiples de la même carte (même nom + image + valeur) : embed éphémère avec 2 boutons "Vendre 1 exemplaire" et "Vendre tous les exemplaires (x3)" et ducoup sa engendre sur toujours la meme action de vente actualise la collection supprime la carte de la collection et donne la valeur en coins a l'utilisateur dans sa main et actualise ou modifie ou envoie les embed qui faut etc 
+- Si plus aucune carte après vente : rejeter l'embed éphémère de confirmation et transformer l'embed collection en "Collection vendue ! Vous avez obtenu X coins. Faites &booster pour reremplir votre collection."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🔧 COMMANDE OWNER &cartadd
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Crée une commande &cartadd , elle doit : 
+
+Accessible uniquement aux owners du bot 
+
+Cette commande permet d'ajouter des cartes ( dans data/cartes.json ou autre fin l'endroit ou sont sorcker les carte pour que tu les reprennet utilise etc) directement depuis Discord.
+
+Utilisation : l'owner envoie &cartadd en joignant un fichier texte au message.
+Format du fichier : une ligne par carte → Nom - lien_image - valeur_en_coins ( il doit prendre en compte tout les fichier texte json etc fin se que il peut pour bien comprendre lire les carte etc )
+
+La commande :
+1. Lit le fichier joint
+2. Parse chaque ligne
+3. Pour chaque carte valide : vérifie qu'elle n'existe pas déjà (comparaison nom + image + valeur), si elle n'existe pas elle  l'ajoute donc 
+4. Envoie un embed récapitulatif indiquant : X cartes ajoutées, X cartes ignorées (déjà existantes), liste des cartes ignorées
+5. Indique dans l'embed la catégorie détectée automatiquement selon la valeur :
+   - 50 coins → Catégorie 1
+   - 200-300 coins → Catégorie 2
+   - 500-750 coins → Catégorie 3
+   - 1000-3000 coins → Catégorie 4
+   - 5000-10000 coins → Catégorie 5
+   - 20000-70000 coins → Catégorie 6
+   - Hors catégorie → avertissement dans l'embed et place dans une nouvelle catégories 
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💾 BASE DE DONNÉES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Utilise le même système de stockage que le reste du bot
+
+Tables/clés à créer :
+- boosters_{userId} : objet { classique: 0, premium: 0, legendaire: 0 }
+- collection_{userId} : tableau d'objets [{ nom, image, valeur }] (doublons autorisés pour les exemplaires multiples)
+- et il doit en avoir d'autre apres sa c'est toi qui vois comment tu creer etc pour que bien tout marche meme se que je t'es dis en haut si tu dois ne pas le faire comme sa ne le fait pas comme sa il faut juste que sa y soit et que sa marche 
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 &help — AJOUT CATÉGORIE CARTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Dans le fichier &help existant du bot coins , ajoute la catégorie Carte avec l'émoji <:icontb:1516711894122237962> et les 3 commandes :
+- &booster — Ouvre le shop de boosters
+- &inventaire — Voir et ouvrir tes boosters
+- &collection — Voir et vendre ta collection
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ RÈGLES GÉNÉRALES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- Toutes les commandes sont en Components V2 (ContainerBuilder, flags: MessageFlags.IsComponentsV2)
+- Chaque embed avec titre a un SeparatorBuilder après le titre
+- NE TOUCHE PAS aux autres commandes/systèmes existants du bot sauf si nessecaire mais si je te dis sa c'est car j'ai peur des bug problème etc  
+- Utilise les imports discord.js v14 corrects partout
+- Dis-moi la liste de tous les fichiers créés/modifiés à la fin les systeme les commande tout se que je t'es dis dois etre respecter sans rien oublier sinon le systeme sera impacter 
+- Confirme que le bot démarre sans erreur avant de me dire que c'est terminé
